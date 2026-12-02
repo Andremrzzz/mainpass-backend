@@ -27,8 +27,8 @@ public record ConvidadoQrCodeResponse(
         return new ConvidadoQrCodeResponse(
                 c.getId(),
                 status == StatusConvite.ATIVO ? token : null,
-                c.getAmbiente().getId(),
-                c.getAmbiente().getNome(), // ASSUMIDO: Ambiente#getNome()
+                c.getAmbiente() == null ? null : c.getAmbiente().getId(),
+                c.getAmbiente() == null ? null : c.getAmbiente().getNome(), // ASSUMIDO: Ambiente#getNome()
                 c.getMorador().getNome(),
                 c.getDataInicio(),
                 c.getDataFim(),

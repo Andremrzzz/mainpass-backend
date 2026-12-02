@@ -24,7 +24,7 @@ public class Convite {
     private Usuario convidado;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ambiente_id", nullable = false)
+    @JoinColumn(name = "ambiente_id") // opcional
     private Ambiente ambiente;
 
     @Column(name = "data_inicio", nullable = false)

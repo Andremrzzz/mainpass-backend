@@ -10,7 +10,7 @@ public record ConvidadoPerfilResponse(
         String email,
         String telefone,
         String tipoDocumento,
-        /** CPF ja mascarado (***.456.789-**): o back-end nunca devolve o documento inteiro. */
+        /** CPF do proprio convidado, so digitos (o front formata/oculta). Nunca exposto a outros usuarios. */
         String documento,
         Anfitriao anfitriao,
         ConvitePrincipal convite) {

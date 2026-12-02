@@ -83,4 +83,9 @@ public interface ConviteRepository extends JpaRepository<Convite, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Convite c where c.id = :id")
     Optional<Convite> findByIdForUpdate(@Param("id") Long id);
+
+    /** Portaria: todos os convites vigentes (ATIVO, dentro do prazo, com usos restantes), os que vencem primeiro no topo. */
+    @EntityGraph(attributePaths = {"morador", "convidado", "ambiente"})
+    @Query("select c from Convite c where c.status = :ativo and c.dataFim > :agora and c.usos < c.usosMax order by c.dataFim asc")
+    List<Convite> findAtivosVigentes(@Param("ativo") StatusConvite ativo, @Param("agora") Instant agora, Pageable pageable);
 }

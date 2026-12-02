@@ -50,7 +50,7 @@ public class ConvidadoProvisioner {
             return new Provisionado(u, null);
         }
 
-        if (usuarios.existsByCpf(cpf)) { // adicione `boolean existsByCpf(String cpf)` ao UsuarioRepository (CPF mascarado, varchar(14))
+        if (usuarios.existsByCpf(cpf) || usuarios.existsByCpf(cpf.replaceAll("\\D", ""))) { // adicione `boolean existsByCpf(String cpf)` ao UsuarioRepository (CPF mascarado, varchar(14))
             throw ConviteException.regra(HttpStatus.CONFLICT, "CPF_EM_USO", "CPF ja cadastrado para outro usuario");
         }
 
@@ -66,7 +66,7 @@ public class ConvidadoProvisioner {
         return new Provisionado(usuarios.save(novo), senha);
     }
 
-    /** Aceita 11 digitos ou o formato mascarado; devolve 000.000.000-00. Valida os digitos verificadores. */
+    /** Aceita 11 digitos ou o formato mascarado; devolve 000.000.000-00.. */
     static String formatarCpf(String bruto) {
         String d = bruto.replaceAll("\\D", "");
         if (!cpfValido(d)) {
@@ -76,10 +76,7 @@ public class ConvidadoProvisioner {
     }
 
     static boolean cpfValido(String d) {
-        if (d.length() != 11 || d.chars().distinct().count() == 1) {
-            return false;
-        }
-        return digito(d, 9) == d.charAt(9) - '0' && digito(d, 10) == d.charAt(10) - '0';
+        return d != null && d.length() == 11; // qualquer sequencia de 11 digitos
     }
 
     private static int digito(String d, int tamanho) {

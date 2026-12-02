@@ -27,8 +27,8 @@ public record ConviteDoMoradorResponse(
                 c.getConvidado().getNome(),
                 c.getConvidado().getCpf(),
                 c.getConvidado().getTelefone(),
-                c.getAmbiente().getId(),
-                c.getAmbiente().getNome(), // ASSUMIDO: Ambiente#getNome()
+                c.getAmbiente() == null ? null : c.getAmbiente().getId(),
+                c.getAmbiente() == null ? null : c.getAmbiente().getNome(), // ASSUMIDO: Ambiente#getNome()
                 c.getDataInicio(),
                 c.getDataFim(),
                 c.statusEfetivo(agora),

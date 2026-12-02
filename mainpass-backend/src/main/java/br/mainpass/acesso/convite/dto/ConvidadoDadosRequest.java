@@ -10,5 +10,5 @@ public record ConvidadoDadosRequest(
         @NotBlank @Size(min = 3, max = 120) String nome,
         @NotBlank @Email @Size(max = 160) String email,
         @NotBlank @Pattern(regexp = "^(\\d{11}|\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2})$", message = "CPF invalido") String cpf,
-        @Pattern(regexp = "^(\\d{10,11})?$", message = "Telefone deve ter 10 ou 11 digitos") String telefone) {
+        @Pattern(regexp = "^(\\d{8,11})?$", message = "Telefone deve ter de 8 a 11 digitos") String telefone) {
 }

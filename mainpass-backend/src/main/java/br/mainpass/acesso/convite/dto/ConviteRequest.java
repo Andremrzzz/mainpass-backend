@@ -9,7 +9,7 @@ import java.time.Instant;
 
 public record ConviteRequest(
         @NotNull @Valid ConvidadoDadosRequest convidado,
-        @NotNull Long ambienteId,
+        Long ambienteId, // opcional
         /** Opcional: padrao = agora. */
         Instant dataInicio,
         @NotNull Instant dataFim,

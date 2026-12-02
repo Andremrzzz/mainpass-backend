@@ -67,7 +67,7 @@ public class ConviteValidacaoService {
         if (c.getStatus() == StatusConvite.UTILIZADO) return Resultado.negado(Motivo.JA_UTILIZADO, c);
         if (c.statusEfetivo(agora) == StatusConvite.EXPIRADO) return Resultado.negado(Motivo.EXPIRADO, c);
         if (agora.isBefore(c.getDataInicio())) return Resultado.negado(Motivo.AINDA_NAO_VALIDO, c);
-        if (!c.getAmbiente().getId().equals(ambienteId)) return Resultado.negado(Motivo.AMBIENTE_NAO_AUTORIZADO, c);
+        if (c.getAmbiente() != null && !c.getAmbiente().getId().equals(ambienteId)) return Resultado.negado(Motivo.AMBIENTE_NAO_AUTORIZADO, c);
 
         c.registrarUso();
         return new Resultado(true, null, c, c.getConvidado());

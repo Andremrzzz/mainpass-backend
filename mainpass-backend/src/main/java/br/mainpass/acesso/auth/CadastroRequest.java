@@ -1,5 +1,7 @@
 package br.mainpass.acesso.auth;
 
+import br.mainpass.acesso.morador.validacao.CpfValido;
+import br.mainpass.acesso.morador.validacao.TelefoneValido;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -19,5 +21,8 @@ public record CadastroRequest(
         @NotBlank @Size(min = 8, max = 72)
         @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$",
                 message = "A senha deve ter letra maiuscula, minuscula e numero")
-        String senha) {
+        String senha,
+        // CPF (digitos verificadores validos) e telefone (DDD + 8/9 digitos): obrigatorios; chegam com ou sem mascara
+        @NotBlank(message = "Informe o CPF") @CpfValido String cpf,
+        @NotBlank(message = "Informe o telefone") @TelefoneValido String telefone) {
 }

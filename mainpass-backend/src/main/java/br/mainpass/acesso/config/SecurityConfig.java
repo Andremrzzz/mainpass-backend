@@ -35,6 +35,13 @@ public class SecurityConfig {
                     .requestMatchers("/api/convidado/**").hasRole("CONVIDADO")
                     .requestMatchers("/api/convites/*/mensagens/**").hasAnyRole("USUARIO", "CONVIDADO")
                     .requestMatchers("/api/convites/**").hasRole("USUARIO")
+                    // Sessao (perfil sempre lido do banco) e renovacao de token: qualquer usuario autenticado
+                    .requestMatchers("/api/me", "/api/auth/refresh").authenticated()
+                    // Lista de ambientes para os seletores (inclui o convidado que pede acesso)
+                    .requestMatchers(HttpMethod.GET, "/api/ambientes").authenticated()
+                    // Area do MORADOR: exige login e o service revalida o perfil NO BANCO (MoradorConvidadoService#exigirMorador).
+                    // Assim, ao ser promovido pela portaria, o morador ja tem acesso mesmo com um token emitido antes.
+                    .requestMatchers("/api/morador/**").authenticated()
                     // Consulta de moradores/convidados: so portaria (OPERADOR) e ADMIN
                     .requestMatchers("/api/portaria/**").hasAnyRole("OPERADOR", "ADMIN")
                     // Todo o resto continua exigindo login, mas CONVIDADO fica de fora por padrao:

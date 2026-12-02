@@ -134,3 +134,41 @@ Erros: `404` inexistente, `409 SOLICITACAO_JA_DECIDIDA`, `409 SOLICITACAO_EXPIRA
 1. Se você já tem um endpoint de cadastro/registro público, force `Perfil.CONVIDADO` nele também (ou remova-o).
 2. O caminho `/api/usuarios` é suposição: ajuste ao controller real com que a portaria cria Morador e teste que continua funcionando.
 3. Java não foi compilado aqui (Maven Central bloqueado); rode `mvn -q compile`.
+
+---
+
+## Passo 2 — Morador cadastra/vincula Convidado oficial
+
+**Novos**: `V7__morador_convidado.sql`; pacote `morador/` (`MoradorConvidado`, `MoradorConvidadoRepository`, `MoradorConvidadoService`, `MoradorConvidadoController`, `dto/*`, `validacao/{Documentos,CpfValido,TelefoneValido}`).
+**Alterado**: `SecurityConfig` — linha `.requestMatchers("/api/morador/**").hasRole("USUARIO")` antes do `anyRequest()`.
+
+- `POST /api/morador/convidados` `{email, cpf, telefone}` → 201 `{convidado, contaCriada, senhaProvisoria}`; `GET /api/morador/convidados` → lista de ativos.
+- Morador = `auth.getName()` (token), revalidado no banco (`Perfil.USUARIO`). `moradorId` no JSON é ignorado.
+- CPF/telefone gravados só com dígitos; a busca por CPF considera também o formato legado `000.000.000-00`.
+- Códigos: 400 `CPF_INVALIDO`/`TELEFONE_INVALIDO`; 409 `CONVIDADO_JA_VINCULADO`, `DADOS_DIVERGENTES`, `USUARIO_NAO_CONVIDADO`, `DADOS_EM_USO`.
+- Convidado já existente por auto-cadastro (sem CPF) tem CPF/telefone completados; vínculo desativado é reativado.
+- Conta nova: nome provisório derivado do e-mail e senha provisória aleatória, devolvida UMA vez ao morador (sem e-mail no projeto). Trocar por link de primeiro acesso quando houver envio de e-mail.
+
+---
+
+## Passo 3 — CPF/telefone no cadastro + promoção Convidado → Morador + painel do Morador
+
+**Migrations**: `V8__cpf_telefone_cadastro.sql` (normaliza CPF/telefone já gravados para só dígitos e garante `UNIQUE` em `usuario.cpf`; se houver CPFs duplicados o ALTER falha — resolva e rode de novo) e `V9__solicitacao_acesso.sql`.
+
+**Cadastro** (`POST /api/auth/cadastro`): agora exige `cpf` (dígitos verificadores) e `telefone` (DDD + 8/9 dígitos); gravados só com dígitos; 409 `CPF_EM_USO` / `EMAIL_EM_USO` / `DADOS_EM_USO` (corrida, pela UNIQUE); 400 `CPF_INVALIDO` / `TELEFONE_INVALIDO`.
+
+**Sessão**: `GET /api/me` (perfil, role, bloco, unidade, CPF, telefone — sempre do banco) e `POST /api/auth/refresh` (token novo com o perfil vigente; o front chama quando o `/api/me` mostra que o perfil mudou).
+
+**Portaria** (OPERADOR/ADMIN): `GET /api/portaria/convidados?q=` e `POST /api/portaria/convidados/{id}/promover {bloco, unidade}` (CONVIDADO → USUARIO; 409 `NAO_CONVIDADO` se já for morador/outro).
+
+**Morador** (`/api/morador/**`, `authenticated()` + perfil revalidado NO BANCO em `MoradorConvidadoService#exigirMorador`; o morador é sempre o dono do token):
+- `GET /api/morador/solicitacoes[?status=]`, `GET .../contagem` (badge), `POST .../{id}/aprovar` (edita ambiente/janela/usos antes; gera convite PENDENTE_APROVACAO para a portaria; RENOVACAO chama `ConviteService.renovar`), `POST .../{id}/recusar {motivo?}`. Solicitação de outro morador = 404; decisão única (lock pessimista; 409 `SOLICITACAO_JA_DECIDIDA`).
+- `POST /api/morador/convites` emissão direta para convidado OFICIAL (409 `CONVIDADO_NAO_VINCULADO`); `GET /api/morador/historico` (entradas próprias + dos convidados vinculados).
+- `GET /api/ambientes` (qualquer autenticado) para os seletores.
+
+**Convidado**: `GET /api/convidado/anfitrioes`, `GET|POST /api/convidado/solicitacoes` (pedir acesso a quem o vinculou). O pedido de renovação que já existia (chat) agora também entra na fila do morador (`ConvidadoService#solicitarRenovacao` → `SolicitacaoAcessoService#registrarRenovacao`).
+
+**Alterados**: `ConviteService` (novo método `emitir`), `ConvidadoService` (construtor + renovação na fila), `MoradorConvidadoService/Repository`, `SecurityConfig`, `CadastroRequest/Service`.
+
+### ASSUMIDOS (confira ao compilar)
+`Ambiente#getNome()`, `AmbienteRepository`, `RegistroAcesso#getUsuario()/getAmbiente()/getMotivo()/getResultado()`, `Usuario#setBloco/setUnidade/getBloco/getUnidade`, `JwtService#gerarToken(Usuario)` e `#expiraEmSegundos()`, `ResourceNotFoundException` em `br.mainpass.acesso.common`, tabelas `convites` e `ambiente` (FKs da V9).

@@ -45,7 +45,7 @@ public class ConviteService {
     @Transactional
     public ConviteResponse criar(String login, ConviteRequest req) {
         Usuario morador = usuario(login);
-        Ambiente ambiente = ambientes.findById(req.ambienteId())
+        Ambiente ambiente = req.ambienteId() == null ? null : ambientes.findById(req.ambienteId())
                 .orElseThrow(() -> new ResourceNotFoundException("Ambiente nao encontrado"));
 
         Instant agora = Instant.now();
@@ -137,6 +137,49 @@ public class ConviteService {
             throw ConviteException.regra(HttpStatus.BAD_REQUEST, "JANELA_LONGA", "A validade maxima de um convite e de 30 dias");
         }
         convite.estender(novoFim, req.usosAdicionais() == null ? 0 : req.usosAdicionais());
+        return paraResposta(convite, agora);
+    }
+
+    /**
+     * Emissao direta do morador para um convidado ja conhecido (convidado oficial ou solicitacao aprovada).
+     * Mesmas regras de {@link #criar}; o convite nasce PENDENTE_APROVACAO (o QR so e liberado pela portaria).
+     * A checagem de que o convidado e OFICIAL do morador e feita por quem chama.
+     */
+    @Transactional
+    public ConviteResponse emitir(Usuario morador, Usuario convidado, Long ambienteId, Instant inicioOuNulo,
+                                  Instant fim, Integer usosMaxOuNulo, String observacao) {
+        Ambiente ambiente = ambienteId == null ? null : ambientes.findById(ambienteId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ambiente nao encontrado"));
+        Instant agora = Instant.now();
+        Instant inicio = inicioOuNulo == null ? agora : inicioOuNulo;
+
+        if (fim == null) {
+            throw ConviteException.regra(HttpStatus.BAD_REQUEST, "JANELA_INVALIDA", "Informe a data de fim");
+        }
+        if (inicio.isBefore(agora.minus(TOLERANCIA_INICIO))) {
+            throw ConviteException.regra(HttpStatus.BAD_REQUEST, "INICIO_NO_PASSADO", "O inicio do convite nao pode estar no passado");
+        }
+        if (!fim.isAfter(inicio)) {
+            throw ConviteException.regra(HttpStatus.BAD_REQUEST, "JANELA_INVALIDA", "O fim deve ser posterior ao inicio");
+        }
+        if (Duration.between(inicio, fim).compareTo(JANELA_MAXIMA) > 0) {
+            throw ConviteException.regra(HttpStatus.BAD_REQUEST, "JANELA_LONGA", "A validade maxima de um convite e de 30 dias");
+        }
+        if (convidado.getId().equals(morador.getId())) {
+            throw ConviteException.regra(HttpStatus.BAD_REQUEST, "AUTO_CONVITE", "Voce nao pode convidar a si mesmo");
+        }
+        if (convites.countByMoradorIdAndStatusAndDataFimAfter(morador.getId(), StatusConvite.ATIVO, agora) >= MAX_CONVITES_VIGENTES) {
+            throw ConviteException.regra(HttpStatus.CONFLICT, "LIMITE_DE_CONVITES", "Limite de convites ativos atingido");
+        }
+        if (convites.countByMoradorIdAndStatusAndDataFimAfter(morador.getId(), StatusConvite.PENDENTE_APROVACAO, agora) >= MAX_SOLICITACOES_PENDENTES) {
+            throw ConviteException.regra(HttpStatus.CONFLICT, "LIMITE_DE_SOLICITACOES", "Voce ja tem muitas solicitacoes aguardando a portaria");
+        }
+        String obs = observacao == null || observacao.isBlank() ? null : observacao.trim();
+        if (obs != null && obs.length() > 255) {
+            obs = obs.substring(0, 255);
+        }
+        Convite convite = convites.save(new Convite(morador, convidado, ambiente, inicio, fim,
+                usosMaxOuNulo == null ? 1 : usosMaxOuNulo, obs));
         return paraResposta(convite, agora);
     }
 
