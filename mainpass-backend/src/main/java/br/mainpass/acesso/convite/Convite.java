@@ -23,7 +23,7 @@ public class Convite {
     @JoinColumn(name = "convidado_id", nullable = false)
     private Usuario convidado;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ambiente_id") // opcional
     private Ambiente ambiente;
 
