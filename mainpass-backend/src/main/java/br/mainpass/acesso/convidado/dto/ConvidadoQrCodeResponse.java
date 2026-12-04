@@ -13,8 +13,6 @@ import java.time.Instant;
 public record ConvidadoQrCodeResponse(
         Long conviteId,
         String token,
-        Long ambienteId,
-        String ambienteNome,
         String anfitriaoNome,
         Instant dataInicio,
         Instant dataFim,
@@ -27,8 +25,6 @@ public record ConvidadoQrCodeResponse(
         return new ConvidadoQrCodeResponse(
                 c.getId(),
                 status == StatusConvite.ATIVO ? token : null,
-                c.getAmbiente() == null ? null : c.getAmbiente().getId(),
-                c.getAmbiente() == null ? null : c.getAmbiente().getNome(), // ASSUMIDO: Ambiente#getNome()
                 c.getMorador().getNome(),
                 c.getDataInicio(),
                 c.getDataFim(),

@@ -2,7 +2,7 @@ package br.mainpass.acesso.permissao;
 
 import java.time.Instant;
 
-import br.mainpass.acesso.ambiente.Ambiente;
+
 import br.mainpass.acesso.usuario.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,10 +33,6 @@ public class PermissaoAcesso {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ambiente_id", nullable = false)
-    private Ambiente ambiente;
 
     @Column(name = "valido_de", nullable = false)
     private Instant validoDe;

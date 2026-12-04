@@ -2,7 +2,7 @@ package br.mainpass.acesso.qrcode;
 
 import java.time.Instant;
 
-import br.mainpass.acesso.ambiente.Ambiente;
+
 import br.mainpass.acesso.usuario.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,10 +35,6 @@ public class QrCode {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ambiente_id", nullable = false)
-    private Ambiente ambiente;
 
     @Column(name = "token_hash", nullable = false, length = 64, unique = true)
     private String tokenHash;

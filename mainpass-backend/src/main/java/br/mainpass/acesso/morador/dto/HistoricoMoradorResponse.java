@@ -9,7 +9,6 @@ public record HistoricoMoradorResponse(
         Long pessoaId,
         String pessoa,
         boolean propria,
-        String ambiente,
         String resultado,
         String motivo) {
 }

@@ -16,8 +16,6 @@ public record SolicitacaoResponse(
         Long moradorId,
         String moradorNome,
         Long conviteId,
-        Long ambienteId,
-        String ambienteNome,
         Instant dataInicio,
         Instant dataFim,
         String motivo,
@@ -27,14 +25,11 @@ public record SolicitacaoResponse(
         Instant decididoEm) {
 
     public static SolicitacaoResponse from(SolicitacaoAcesso s) {
-        var amb = s.getAmbiente();
         return new SolicitacaoResponse(
                 s.getId(), s.getTipo().name(), s.getStatus().name(),
                 s.getConvidado().getId(), s.getConvidado().getNome(), s.getConvidado().getEmail(), s.getConvidado().getTelefone(),
                 s.getMorador().getId(), s.getMorador().getNome(),
                 s.getConvite() == null ? null : s.getConvite().getId(),
-                amb == null ? null : amb.getId(),
-                amb == null ? null : amb.getNome(), // ASSUMIDO: Ambiente#getNome()
                 s.getDataInicio(), s.getDataFim(), s.getMotivo(), s.getMotivoRecusa(),
                 s.getConviteGerado() == null ? null : s.getConviteGerado().getId(),
                 s.getCriadoEm(), s.getDecididoEm());

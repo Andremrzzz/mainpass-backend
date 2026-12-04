@@ -13,8 +13,6 @@ public record SolicitacaoConviteResponse(
         StatusConvite status,
         Morador morador,
         Convidado convidado,
-        Long ambienteId,
-        String ambienteNome,
         Instant dataInicio,
         Instant dataFim,
         int usosMax,
@@ -37,8 +35,6 @@ public record SolicitacaoConviteResponse(
                 c.statusEfetivo(agora),
                 new Morador(m.getId(), m.getNome(), m.getBloco(), m.getUnidade(), m.getTelefone()),
                 new Convidado(g.getId(), g.getNome(), g.getCpf(), g.getEmail(), g.getTelefone()),
-                c.getAmbiente() == null ? null : c.getAmbiente().getId(),
-                c.getAmbiente() == null ? null : c.getAmbiente().getNome(), // ASSUMIDO: Ambiente#getNome()
                 c.getDataInicio(),
                 c.getDataFim(),
                 c.getUsosMax(),

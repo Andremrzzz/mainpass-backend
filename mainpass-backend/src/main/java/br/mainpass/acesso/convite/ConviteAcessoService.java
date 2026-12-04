@@ -1,7 +1,5 @@
 package br.mainpass.acesso.convite;
 
-import br.mainpass.acesso.ambiente.Ambiente;
-import br.mainpass.acesso.ambiente.AmbienteRepository;
 import br.mainpass.acesso.convite.ConviteValidacaoService.Motivo;
 import br.mainpass.acesso.registro.MotivoRecusa;
 import br.mainpass.acesso.registro.RegistroAcesso;
@@ -44,8 +42,7 @@ public class ConviteAcessoService {
             Motivo.CANCELADO, new String[]{"CANCEL", "REVOG", "INATIV", "INVALID"},
             Motivo.JA_UTILIZADO, new String[]{"UTILIZ", "USAD", "LIMITE", "INVALID"},
             Motivo.EXPIRADO, new String[]{"EXPIR", "VENC"},
-            Motivo.AINDA_NAO_VALIDO, new String[]{"AINDA", "FORA", "HORARIO", "JANELA", "EXPIR"},
-            Motivo.AMBIENTE_NAO_AUTORIZADO, new String[]{"AMBIENTE", "LOCAL", "PERMISS", "NAO_AUTORIZ"}));
+            Motivo.AINDA_NAO_VALIDO, new String[]{"AINDA", "FORA", "HORARIO", "JANELA", "EXPIR"}));
 
     /** Resultado completo para o controller montar a resposta no formato que o front ja consome. */
     public record Resultado(boolean permitido, Motivo motivo, Usuario convidado, Convite convite, RegistroAcesso registro) {
@@ -53,12 +50,10 @@ public class ConviteAcessoService {
 
     private final ConviteValidacaoService validacao;
     private final RegistroAcessoRepository registros;
-    private final AmbienteRepository ambientes;
 
-    public ConviteAcessoService(ConviteValidacaoService validacao, RegistroAcessoRepository registros, AmbienteRepository ambientes) {
+    public ConviteAcessoService(ConviteValidacaoService validacao, RegistroAcessoRepository registros) {
         this.validacao = validacao;
         this.registros = registros;
-        this.ambientes = ambientes;
     }
 
     /** O token e de convite? O fluxo existente usa isto para decidir qual validador chamar. */
@@ -66,15 +61,19 @@ public class ConviteAcessoService {
         return validacao.ehTokenDeConvite(token);
     }
 
+    /** @deprecated ambientes foram removidos: o parametro e ignorado. Chame {@link #validarERegistrar(String, Usuario)}. */
+    @Deprecated
+    public Resultado validarERegistrar(String token, Long ambienteIgnorado, Usuario operador) {
+        return validarERegistrar(token, operador);
+    }
+
     @Transactional
-    public Resultado validarERegistrar(String token, Long ambienteId, Usuario operador) {
-        ConviteValidacaoService.Resultado r = validacao.validar(token, ambienteId);
-        Ambiente ambiente = ambienteId == null ? null : ambientes.findById(ambienteId).orElse(null);
+    public Resultado validarERegistrar(String token, Usuario operador) {
+        ConviteValidacaoService.Resultado r = validacao.validar(token);
 
         RegistroAcesso registro = new RegistroAcesso();
         registro.setQrCode(null);                // convite nao usa a tabela qr_code
         registro.setUsuario(r.convidado());      // nulo quando o token e invalido
-        registro.setAmbiente(ambiente);
         registro.setOperador(operador);
         registro.setResultado(resultado(r));
         registro.setMotivo(r.permitido() ? null : motivo(r.motivo()));

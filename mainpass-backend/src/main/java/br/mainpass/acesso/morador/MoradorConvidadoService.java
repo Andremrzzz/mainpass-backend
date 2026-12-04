@@ -53,7 +53,7 @@ public class MoradorConvidadoService {
                 .filter(MoradorConvidado::isAtivo)
                 .orElseThrow(() -> erro(HttpStatus.CONFLICT, "CONVIDADO_NAO_VINCULADO",
                         "Este convidado nao esta na sua lista de convidados oficiais"));
-        return convites.emitir(morador, vinculo.getConvidado(), req.ambienteId(), req.dataInicio(), req.dataFim(),
+        return convites.emitir(morador, vinculo.getConvidado(), req.dataInicio(), req.dataFim(),
                 req.usosMax(), req.observacao());
     }
 

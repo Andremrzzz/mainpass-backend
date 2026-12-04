@@ -2,7 +2,7 @@ package br.mainpass.acesso.registro;
 
 import java.time.Instant;
 
-import br.mainpass.acesso.ambiente.Ambiente;
+
 import br.mainpass.acesso.qrcode.QrCode;
 import br.mainpass.acesso.usuario.Usuario;
 import jakarta.persistence.Column;
@@ -41,10 +41,6 @@ public class RegistroAcesso {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ambiente_id")
-    private Ambiente ambiente;
 
     /** Quem fez a leitura (OPERADOR/ADMIN logado). */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

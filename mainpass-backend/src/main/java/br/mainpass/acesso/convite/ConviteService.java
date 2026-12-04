@@ -1,9 +1,6 @@
 package br.mainpass.acesso.convite;
 
-import br.mainpass.acesso.ambiente.Ambiente;
-import br.mainpass.acesso.ambiente.AmbienteRepository;
-import br.mainpass.acesso.common.exception.ResourceNotFoundException;
-import br.mainpass.acesso.convite.dto.ConviteRequest;
+import br.mainpass.acesso.common.exception.ResourceNotFoundException;import br.mainpass.acesso.convite.dto.ConviteRequest;
 import br.mainpass.acesso.convite.dto.ConviteResponse;
 import br.mainpass.acesso.convite.dto.RenovarConviteRequest;
 import br.mainpass.acesso.usuario.Usuario;
@@ -29,15 +26,13 @@ public class ConviteService {
 
     private final ConviteRepository convites;
     private final UsuarioRepository usuarios;
-    private final AmbienteRepository ambientes;
     private final ConvidadoProvisioner provisioner;
     private final ConviteTokenService tokens;
 
-    public ConviteService(ConviteRepository convites, UsuarioRepository usuarios, AmbienteRepository ambientes,
+    public ConviteService(ConviteRepository convites, UsuarioRepository usuarios,
                           ConvidadoProvisioner provisioner, ConviteTokenService tokens) {
         this.convites = convites;
         this.usuarios = usuarios;
-        this.ambientes = ambientes;
         this.provisioner = provisioner;
         this.tokens = tokens;
     }
@@ -45,8 +40,6 @@ public class ConviteService {
     @Transactional
     public ConviteResponse criar(String login, ConviteRequest req) {
         Usuario morador = usuario(login);
-        Ambiente ambiente = req.ambienteId() == null ? null : ambientes.findById(req.ambienteId())
-                .orElseThrow(() -> new ResourceNotFoundException("Ambiente nao encontrado"));
 
         Instant agora = Instant.now();
         Instant inicio = req.dataInicio() == null ? agora : req.dataInicio();
@@ -77,7 +70,7 @@ public class ConviteService {
         int usosMax = req.usosMax() == null ? 1 : req.usosMax();
 
         // Nasce PENDENTE_APROVACAO: o QR Code so e liberado quando a portaria aprovar.
-        Convite convite = convites.save(new Convite(morador, convidado.usuario(), ambiente, inicio, fim, usosMax, observacao));
+        Convite convite = convites.save(new Convite(morador, convidado.usuario(), inicio, fim, usosMax, observacao));
         return paraResposta(convite, agora).comSenhaProvisoria(convidado.senhaProvisoria());
     }
 
@@ -146,10 +139,8 @@ public class ConviteService {
      * A checagem de que o convidado e OFICIAL do morador e feita por quem chama.
      */
     @Transactional
-    public ConviteResponse emitir(Usuario morador, Usuario convidado, Long ambienteId, Instant inicioOuNulo,
+    public ConviteResponse emitir(Usuario morador, Usuario convidado, Instant inicioOuNulo,
                                   Instant fim, Integer usosMaxOuNulo, String observacao) {
-        Ambiente ambiente = ambienteId == null ? null : ambientes.findById(ambienteId)
-                .orElseThrow(() -> new ResourceNotFoundException("Ambiente nao encontrado"));
         Instant agora = Instant.now();
         Instant inicio = inicioOuNulo == null ? agora : inicioOuNulo;
 
@@ -178,7 +169,7 @@ public class ConviteService {
         if (obs != null && obs.length() > 255) {
             obs = obs.substring(0, 255);
         }
-        Convite convite = convites.save(new Convite(morador, convidado, ambiente, inicio, fim,
+        Convite convite = convites.save(new Convite(morador, convidado, inicio, fim,
                 usosMaxOuNulo == null ? 1 : usosMaxOuNulo, obs));
         return paraResposta(convite, agora);
     }

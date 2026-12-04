@@ -11,7 +11,6 @@ public record ConviteAtivoResponse(
         String moradorNome,
         String moradorBloco,
         String moradorUnidade,
-        String ambienteNome,
         Instant dataInicio,
         Instant dataFim,
         int usos,
@@ -25,7 +24,6 @@ public record ConviteAtivoResponse(
                 g.getNome(),
                 g.getCpf() == null ? null : g.getCpf().replaceAll("\\D", ""),
                 m.getNome(), m.getBloco(), m.getUnidade(),
-                c.getAmbiente() == null ? null : c.getAmbiente().getNome(),
                 c.getDataInicio(), c.getDataFim(), c.getUsos(), c.getUsosMax());
     }
 }

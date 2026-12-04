@@ -1,7 +1,5 @@
 package br.mainpass.acesso.solicitacao;
 
-import br.mainpass.acesso.ambiente.Ambiente;
-import br.mainpass.acesso.ambiente.AmbienteRepository;
 import br.mainpass.acesso.common.exception.ResourceNotFoundException;
 import br.mainpass.acesso.convite.Convite;
 import br.mainpass.acesso.convite.ConviteException;
@@ -37,18 +35,16 @@ public class SolicitacaoAcessoService {
 
     private final SolicitacaoAcessoRepository repo;
     private final UsuarioRepository usuarios;
-    private final AmbienteRepository ambientes;
     private final MoradorConvidadoRepository vinculos;
     private final MoradorConvidadoService moradores;
     private final ConviteService convites;
     private final ConviteRepository conviteRepo;
 
-    public SolicitacaoAcessoService(SolicitacaoAcessoRepository repo, UsuarioRepository usuarios, AmbienteRepository ambientes,
+    public SolicitacaoAcessoService(SolicitacaoAcessoRepository repo, UsuarioRepository usuarios,
                                     MoradorConvidadoRepository vinculos, MoradorConvidadoService moradores,
                                     ConviteService convites, ConviteRepository conviteRepo) {
         this.repo = repo;
         this.usuarios = usuarios;
-        this.ambientes = ambientes;
         this.vinculos = vinculos;
         this.moradores = moradores;
         this.convites = convites;
@@ -77,8 +73,6 @@ public class SolicitacaoAcessoService {
                 .filter(MoradorConvidado::isAtivo)
                 .orElseThrow(() -> ConviteException.regra(HttpStatus.CONFLICT, "NAO_VINCULADO",
                         "Voce nao e convidado oficial deste morador"));
-        Ambiente ambiente = req.ambienteId() == null ? null : ambientes.findById(req.ambienteId())
-                .orElseThrow(() -> new ResourceNotFoundException("Ambiente nao encontrado"));
 
         Instant agora = Instant.now();
         if (!req.dataFim().isAfter(agora) || !req.dataFim().isAfter(req.dataInicio())) {
@@ -90,7 +84,7 @@ public class SolicitacaoAcessoService {
         if (repo.countByConvidadoIdAndStatus(convidado.getId(), StatusSolicitacao.PENDENTE) >= MAX_PENDENTES_POR_CONVIDADO) {
             throw ConviteException.regra(HttpStatus.CONFLICT, "LIMITE_DE_SOLICITACOES", "Voce ja tem muitas solicitacoes pendentes");
         }
-        SolicitacaoAcesso s = repo.save(SolicitacaoAcesso.acesso(morador, convidado, ambiente,
+        SolicitacaoAcesso s = repo.save(SolicitacaoAcesso.acesso(morador, convidado,
                 req.dataInicio(), req.dataFim(), limpar(req.motivo(), 300)));
         return SolicitacaoResponse.from(s);
     }
@@ -133,18 +127,17 @@ public class SolicitacaoAcessoService {
     public SolicitacaoResponse aprovar(String loginMorador, Long id, AprovarSolicitacaoRequest req) {
         Usuario morador = moradores.exigirMorador(loginMorador);
         SolicitacaoAcesso s = pendenteDoMorador(morador, id);
-        AprovarSolicitacaoRequest r = req == null ? new AprovarSolicitacaoRequest(null, null, null, null, null) : req;
+        AprovarSolicitacaoRequest r = req == null ? new AprovarSolicitacaoRequest(null, null, null, null) : req;
         Instant agora = Instant.now();
 
         if (s.getTipo() == TipoSolicitacao.ACESSO) {
-            Long ambienteId = r.ambienteId() != null ? r.ambienteId() : (s.getAmbiente() == null ? null : s.getAmbiente().getId());
             Instant fim = r.dataFim() != null ? r.dataFim() : s.getDataFim();
             Instant inicio = r.dataInicio() != null ? r.dataInicio() : s.getDataInicio();
             if (inicio == null || inicio.isBefore(agora)) {
                 inicio = agora; // pedido antigo: a janela comeca na aprovacao
             }
             // Nasce PENDENTE_APROVACAO: o QR Code so sai quando a portaria aprovar
-            ConviteResponse gerado = convites.emitir(morador, s.getConvidado(), ambienteId, inicio, fim, r.usosMax(), s.getMotivo());
+            ConviteResponse gerado = convites.emitir(morador, s.getConvidado(), inicio, fim, r.usosMax(), s.getMotivo());
             s.aprovar(conviteRepo.getReferenceById(gerado.id()), agora);
         } else {
             Instant fim = r.dataFim() != null ? r.dataFim() : s.getDataFim();

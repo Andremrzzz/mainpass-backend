@@ -70,7 +70,7 @@ public class PortariaSolicitacaoService {
             throw ConviteException.regra(HttpStatus.CONFLICT, "SOLICITACAO_EXPIRADA",
                     "O prazo deste convite ja terminou; peca ao morador para criar outro");
         }
-        // recarrega com morador/convidado/ambiente para montar a resposta (mesmo persistence context)
+        // recarrega com morador/convidado para montar a resposta (mesmo persistence context)
         return convites.findComPartesById(id).orElse(travado);
     }
 

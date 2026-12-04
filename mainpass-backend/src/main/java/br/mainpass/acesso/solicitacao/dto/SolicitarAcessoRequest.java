@@ -9,7 +9,6 @@ import java.time.Instant;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record SolicitarAcessoRequest(
         @NotNull Long moradorId,
-        Long ambienteId, // opcional
         @NotNull Instant dataInicio,
         @NotNull Instant dataFim,
         @Size(max = 300) String motivo) {

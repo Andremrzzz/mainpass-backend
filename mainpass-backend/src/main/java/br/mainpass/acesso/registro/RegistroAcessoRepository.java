@@ -24,18 +24,22 @@ public interface RegistroAcessoRepository extends JpaRepository<RegistroAcesso, 
                                 @Param("ate") Instant ate,
                                 Pageable pageable);
 
-    @Query("""
-        select r
-        from RegistroAcesso r
-        join r.qrCode qr
-        left join fetch r.ambiente
-        where r.usuario.id = :usuarioId
-          and qr.usuario.id = :usuarioId
-        """)
+    @Query(
+            value = """
+                    select r from RegistroAcesso r
+                        join r.qrCode qr
+                        where r.usuario.id = :usuarioId
+                          and qr.usuario.id = :usuarioId
+                    """,
+            countQuery = """
+                    select count(r) from RegistroAcesso r
+                        join r.qrCode qr
+                        where r.usuario.id = :usuarioId
+                          and qr.usuario.id = :usuarioId
+                    """
+    )
     Page<RegistroAcesso> buscarEntradasDoConvidado(
             @Param("usuarioId") Long usuarioId,
             Pageable pageable
     );
 }
-
-

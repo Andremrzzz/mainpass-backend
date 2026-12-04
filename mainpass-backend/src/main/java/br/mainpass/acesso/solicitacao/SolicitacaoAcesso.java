@@ -1,6 +1,5 @@
 package br.mainpass.acesso.solicitacao;
 
-import br.mainpass.acesso.ambiente.Ambiente;
 import br.mainpass.acesso.convite.Convite;
 import br.mainpass.acesso.usuario.Usuario;
 import jakarta.persistence.*;
@@ -36,10 +35,6 @@ public class SolicitacaoAcesso {
     @JoinColumn(name = "convite_id")
     private Convite convite;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ambiente_id")
-    private Ambiente ambiente;
-
     @Column(name = "data_inicio")
     private Instant dataInicio;
 
@@ -66,13 +61,12 @@ public class SolicitacaoAcesso {
     protected SolicitacaoAcesso() {
     }
 
-    public static SolicitacaoAcesso acesso(Usuario morador, Usuario convidado, Ambiente ambiente,
+    public static SolicitacaoAcesso acesso(Usuario morador, Usuario convidado,
                                            Instant inicio, Instant fim, String motivo) {
         SolicitacaoAcesso s = new SolicitacaoAcesso();
         s.tipo = TipoSolicitacao.ACESSO;
         s.morador = morador;
         s.convidado = convidado;
-        s.ambiente = ambiente;
         s.dataInicio = inicio;
         s.dataFim = fim;
         s.motivo = motivo;
@@ -85,7 +79,6 @@ public class SolicitacaoAcesso {
         s.morador = morador;
         s.convidado = convidado;
         s.convite = convite;
-        s.ambiente = convite.getAmbiente();
         s.dataInicio = convite.getDataInicio();
         s.dataFim = novoFim;
         s.motivo = motivo;
@@ -118,7 +111,6 @@ public class SolicitacaoAcesso {
     public Usuario getMorador() { return morador; }
     public Usuario getConvidado() { return convidado; }
     public Convite getConvite() { return convite; }
-    public Ambiente getAmbiente() { return ambiente; }
     public Instant getDataInicio() { return dataInicio; }
     public Instant getDataFim() { return dataFim; }
     public String getMotivo() { return motivo; }

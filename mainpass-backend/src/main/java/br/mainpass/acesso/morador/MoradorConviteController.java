@@ -21,7 +21,7 @@ public class MoradorConviteController {
         this.service = service;
     }
 
-    /** Convite/passe com janela e ambiente para um convidado oficial. Nasce PENDENTE_APROVACAO (portaria libera o QR). */
+    /** Convite/passe com janela para um convidado oficial. Nasce PENDENTE_APROVACAO (portaria libera o QR). */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ConviteResponse emitir(Authentication auth, @Valid @RequestBody EmitirConviteRequest req) {

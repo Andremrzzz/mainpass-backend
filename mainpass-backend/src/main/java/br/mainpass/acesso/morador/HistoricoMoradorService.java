@@ -1,6 +1,5 @@
 package br.mainpass.acesso.morador;
 
-import br.mainpass.acesso.ambiente.Ambiente;
 import br.mainpass.acesso.morador.dto.HistoricoMoradorResponse;
 import br.mainpass.acesso.registro.RegistroAcesso;
 import br.mainpass.acesso.usuario.Usuario;
@@ -41,14 +40,12 @@ public class HistoricoMoradorService {
     private HistoricoMoradorResponse paraResposta(RegistroAcesso r, Long moradorId) {
         String resultado = r.getResultado().name(); // mesma regra do historico do convidado
         boolean autorizado = resultado.startsWith("AUTORIZ") || resultado.startsWith("PERMIT");
-        Ambiente ambiente = r.getAmbiente();
         Usuario pessoa = r.getUsuario(); // ASSUMIDO: RegistroAcesso#getUsuario()
         return new HistoricoMoradorResponse(
                 r.getId(), r.getDataHora(),
                 pessoa == null ? null : pessoa.getId(),
                 pessoa == null ? null : pessoa.getNome(),
                 pessoa != null && pessoa.getId().equals(moradorId),
-                ambiente == null ? null : ambiente.getNome(),
                 autorizado ? "AUTORIZADO" : "NEGADO",
                 r.getMotivo() == null ? null : r.getMotivo().name());
     }

@@ -9,7 +9,6 @@ import br.mainpass.acesso.registro.ResultadoAcesso;
 public record RegistroAcessoResponse(
         Long id,
         Long usuarioId,
-        Long ambienteId,
         Long operadorId,
         ResultadoAcesso resultado,
         MotivoRecusa motivo,
@@ -19,7 +18,6 @@ public record RegistroAcessoResponse(
         return new RegistroAcessoResponse(
                 r.getId(),
                 r.getUsuario() != null ? r.getUsuario().getId() : null,
-                r.getAmbiente() != null ? r.getAmbiente().getId() : null,
                 r.getOperador().getId(),
                 r.getResultado(),
                 r.getMotivo(),

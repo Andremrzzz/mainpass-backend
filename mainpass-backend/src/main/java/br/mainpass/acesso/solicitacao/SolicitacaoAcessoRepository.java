@@ -12,16 +12,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface SolicitacaoAcessoRepository extends JpaRepository<SolicitacaoAcesso, Long> {
 
-    @EntityGraph(attributePaths = {"convidado", "ambiente", "convite"})
+    @EntityGraph(attributePaths = {"convidado", "convite"})
     @Query("select s from SolicitacaoAcesso s where s.morador.id = :moradorId order by s.criadoEm desc, s.id desc")
     List<SolicitacaoAcesso> listarDoMorador(@Param("moradorId") Long moradorId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"convidado", "ambiente", "convite"})
+    @EntityGraph(attributePaths = {"convidado", "convite"})
     @Query("select s from SolicitacaoAcesso s where s.morador.id = :moradorId and s.status = :status order by s.criadoEm desc, s.id desc")
     List<SolicitacaoAcesso> listarDoMoradorPorStatus(@Param("moradorId") Long moradorId,
                                                      @Param("status") StatusSolicitacao status, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"convidado", "ambiente", "convite"})
+    @EntityGraph(attributePaths = {"convidado", "convite"})
     @Query("select s from SolicitacaoAcesso s where s.convidado.id = :convidadoId order by s.criadoEm desc, s.id desc")
     List<SolicitacaoAcesso> listarDoConvidado(@Param("convidadoId") Long convidadoId, Pageable pageable);
 

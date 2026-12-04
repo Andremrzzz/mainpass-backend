@@ -1,8 +1,6 @@
 package br.mainpass.acesso.convidado;
 
-import br.mainpass.acesso.ambiente.Ambiente;
-import br.mainpass.acesso.common.exception.ResourceNotFoundException;
-import br.mainpass.acesso.convidado.dto.ConvidadoPerfilResponse;
+import br.mainpass.acesso.common.exception.ResourceNotFoundException;import br.mainpass.acesso.convidado.dto.ConvidadoPerfilResponse;
 import br.mainpass.acesso.convidado.dto.ConvidadoQrCodeResponse;
 import br.mainpass.acesso.convidado.dto.EntradaResponse;
 import br.mainpass.acesso.convidado.dto.SolicitarRenovacaoRequest;
@@ -123,19 +121,14 @@ public class ConvidadoService {
     /* ------------------------------ internos ------------------------------ */
 
     private EntradaResponse paraEntrada(RegistroAcesso r) {
+        // ASSUMIDO: nomes dos valores de ResultadoAcesso (aceita AUTORIZADO*/PERMITIDO*; o resto vira NEGADO)
         String resultado = r.getResultado().name();
         boolean autorizado = resultado.startsWith("AUTORIZ") || resultado.startsWith("PERMIT");
-        Ambiente ambiente = r.getAmbiente();
-
         return new EntradaResponse(
                 r.getId(),
                 r.getDataHora(),
-                ambiente == null ? "Local não identificado" : ambiente.getNome(),
-                "ENTRADA",
-                "QR Code Convidado",
-                autorizado ? "PERMITIDO" : "NEGADO",
-                r.getMotivo() == null ? null : r.getMotivo().name()
-        );
+                autorizado ? "AUTORIZADO" : "NEGADO",
+                r.getMotivo() == null ? null : r.getMotivo().name());
     }
 
     // 123.456.789-09 (ou 12345678909) -> ***.456.789-**

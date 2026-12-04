@@ -17,8 +17,6 @@ public record ConviteResponse(
         String convidadoNome,
         String convidadoEmail,
         String convidadoTelefone,
-        Long ambienteId,
-        String ambienteNome,
         Instant dataInicio,
         Instant dataFim,
         StatusConvite status,
@@ -38,8 +36,6 @@ public record ConviteResponse(
                 c.getConvidado().getNome(),
                 c.getConvidado().getEmail(),
                 c.getConvidado().getTelefone(),
-                c.getAmbiente() == null ? null : c.getAmbiente().getId(),
-                c.getAmbiente() == null ? null : c.getAmbiente().getNome(), // ASSUMIDO: Ambiente#getNome()
                 c.getDataInicio(),
                 c.getDataFim(),
                 status,
@@ -53,7 +49,7 @@ public record ConviteResponse(
     }
 
     public ConviteResponse comSenhaProvisoria(String senha) {
-        return new ConviteResponse(id, convidadoId, convidadoNome, convidadoEmail, convidadoTelefone, ambienteId,
-                ambienteNome, dataInicio, dataFim, status, usos, usosMax, observacao, criadoEm, motivoRecusa, token, senha);
+        return new ConviteResponse(id, convidadoId, convidadoNome, convidadoEmail, convidadoTelefone,
+                dataInicio, dataFim, status, usos, usosMax, observacao, criadoEm, motivoRecusa, token, senha);
     }
 }

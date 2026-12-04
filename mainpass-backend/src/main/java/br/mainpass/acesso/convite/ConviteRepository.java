@@ -16,20 +16,20 @@ public interface ConviteRepository extends JpaRepository<Convite, Long> {
 
     /* ------------------------------ Morador ------------------------------ */
 
-    @EntityGraph(attributePaths = {"convidado", "ambiente"})
+    @EntityGraph(attributePaths = {"convidado"})
     Page<Convite> findByMoradorId(Long moradorId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"convidado", "ambiente"})
+    @EntityGraph(attributePaths = {"convidado"})
     Page<Convite> findByMoradorIdAndStatus(Long moradorId, StatusConvite status, Pageable pageable);
 
     /** ATIVO "de verdade": persistido como ATIVO e ainda dentro da validade. */
-    @EntityGraph(attributePaths = {"convidado", "ambiente"})
+    @EntityGraph(attributePaths = {"convidado"})
     @Query("select c from Convite c where c.morador.id = :moradorId and c.status = :ativo and c.dataFim > :agora")
     Page<Convite> findVigentesDoMorador(@Param("moradorId") Long moradorId, @Param("ativo") StatusConvite ativo,
                                         @Param("agora") Instant agora, Pageable pageable);
 
     /** EXPIRADO persistido ou ATIVO com validade vencida. */
-    @EntityGraph(attributePaths = {"convidado", "ambiente"})
+    @EntityGraph(attributePaths = {"convidado"})
     @Query("""
             select c from Convite c
             where c.morador.id = :moradorId
@@ -41,14 +41,14 @@ public interface ConviteRepository extends JpaRepository<Convite, Long> {
 
     long countByMoradorIdAndStatusAndDataFimAfter(Long moradorId, StatusConvite status, Instant agora);
 
-    @EntityGraph(attributePaths = {"convidado", "ambiente"})
+    @EntityGraph(attributePaths = {"convidado"})
     @Query("select c from Convite c where c.id = :id")
     Optional<Convite> findDetalhadoById(@Param("id") Long id);
 
     /* ------------------------------ Portaria ------------------------------ */
 
-    /** Todos os convites de um morador (mais recentes primeiro), com convidado e ambiente ja carregados (sem N+1). */
-    @EntityGraph(attributePaths = {"convidado", "ambiente"})
+    /** Todos os convites de um morador (mais recentes primeiro), com convidado ja carregados (sem N+1). */
+    @EntityGraph(attributePaths = {"convidado"})
     @Query("select c from Convite c where c.morador.id = :moradorId order by c.criadoEm desc")
     List<Convite> findPorMoradorComPartes(@Param("moradorId") Long moradorId, Pageable pageable);
 
@@ -62,18 +62,18 @@ public interface ConviteRepository extends JpaRepository<Convite, Long> {
                                             @Param("ativo") StatusConvite ativo, @Param("agora") Instant agora);
 
     /** Fila da portaria: solicitacoes ainda dentro do prazo, as mais antigas primeiro. Tudo carregado numa consulta. */
-    @EntityGraph(attributePaths = {"morador", "convidado", "ambiente"})
+    @EntityGraph(attributePaths = {"morador", "convidado"})
     @Query("select c from Convite c where c.status = :pendente and c.dataFim > :agora order by c.criadoEm asc")
     List<Convite> findPendentesDeAprovacao(@Param("pendente") StatusConvite pendente, @Param("agora") Instant agora,
                                            Pageable pageable);
 
-    @EntityGraph(attributePaths = {"morador", "convidado", "ambiente"})
+    @EntityGraph(attributePaths = {"morador", "convidado"})
     @Query("select c from Convite c where c.id = :id")
     Optional<Convite> findComPartesById(@Param("id") Long id);
 
     /* ----------------------------- Convidado ----------------------------- */
 
-    @EntityGraph(attributePaths = {"morador", "ambiente"})
+    @EntityGraph(attributePaths = {"morador"})
     @Query("select c from Convite c where c.convidado.id = :convidadoId order by c.dataInicio desc")
     List<Convite> findDoConvidado(@Param("convidadoId") Long convidadoId, Pageable pageable);
 
@@ -85,7 +85,7 @@ public interface ConviteRepository extends JpaRepository<Convite, Long> {
     Optional<Convite> findByIdForUpdate(@Param("id") Long id);
 
     /** Portaria: todos os convites vigentes (ATIVO, dentro do prazo, com usos restantes), os que vencem primeiro no topo. */
-    @EntityGraph(attributePaths = {"morador", "convidado", "ambiente"})
+    @EntityGraph(attributePaths = {"morador", "convidado"})
     @Query("select c from Convite c where c.status = :ativo and c.dataFim > :agora and c.usos < c.usosMax order by c.dataFim asc")
     List<Convite> findAtivosVigentes(@Param("ativo") StatusConvite ativo, @Param("agora") Instant agora, Pageable pageable);
 }

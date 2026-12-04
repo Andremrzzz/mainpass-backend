@@ -11,7 +11,6 @@ import java.time.Instant;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record EmitirConviteRequest(
         @NotNull Long convidadoId,
-        Long ambienteId, // opcional
         /** Opcional: padrao = agora. */
         Instant dataInicio,
         @NotNull Instant dataFim,

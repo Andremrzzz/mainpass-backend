@@ -1,6 +1,5 @@
 package br.mainpass.acesso.convite;
 
-import br.mainpass.acesso.ambiente.Ambiente;
 import br.mainpass.acesso.usuario.Usuario;
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -22,10 +21,6 @@ public class Convite {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "convidado_id", nullable = false)
     private Usuario convidado;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ambiente_id") // opcional
-    private Ambiente ambiente;
 
     @Column(name = "data_inicio", nullable = false)
     private Instant dataInicio;
@@ -66,11 +61,10 @@ public class Convite {
     protected Convite() {
     }
 
-    public Convite(Usuario morador, Usuario convidado, Ambiente ambiente,
+    public Convite(Usuario morador, Usuario convidado,
                    Instant dataInicio, Instant dataFim, int usosMax, String observacao) {
         this.morador = morador;
         this.convidado = convidado;
-        this.ambiente = ambiente;
         this.dataInicio = dataInicio;
         this.dataFim = dataFim;
         this.usosMax = usosMax;
@@ -140,7 +134,6 @@ public class Convite {
     public Long getId() { return id; }
     public Usuario getMorador() { return morador; }
     public Usuario getConvidado() { return convidado; }
-    public Ambiente getAmbiente() { return ambiente; }
     public Instant getDataInicio() { return dataInicio; }
     public Instant getDataFim() { return dataFim; }
     public StatusConvite getStatus() { return status; }
