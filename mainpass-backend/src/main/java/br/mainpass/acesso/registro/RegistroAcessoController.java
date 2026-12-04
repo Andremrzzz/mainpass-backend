@@ -2,6 +2,8 @@ package br.mainpass.acesso.registro;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,9 +22,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import br.mainpass.acesso.convite.ConviteAcessoService;
 import br.mainpass.acesso.registro.dto.RegistroAcessoResponse;
 import br.mainpass.acesso.registro.dto.ValidarAcessoRequest;
 import br.mainpass.acesso.registro.dto.ValidarAcessoResponse;
+import br.mainpass.acesso.usuario.UsuarioRepository;
 import jakarta.validation.Valid;
 
 @RestController
@@ -31,17 +35,50 @@ public class RegistroAcessoController {
 
     private final RegistroAcessoService service;
     private final RegistroAcessoRepository repo;
+    private final ConviteAcessoService convites;
+    private final UsuarioRepository usuarios;
 
-    public RegistroAcessoController(RegistroAcessoService s, RegistroAcessoRepository r) {
+    public RegistroAcessoController(RegistroAcessoService s, RegistroAcessoRepository r,
+                                    ConviteAcessoService convites, UsuarioRepository usuarios) {
         service = s;
         repo = r;
+        this.convites = convites;
+        this.usuarios = usuarios;
     }
 
     @PostMapping("/validar")
     @PreAuthorize("hasAnyRole('ADMIN','OPERADOR')")
     @ResponseStatus(HttpStatus.OK)
-    public ValidarAcessoResponse validar(Authentication auth, @Valid @RequestBody ValidarAcessoRequest req) {
-        return service.validar(req.token(), auth.getName());
+    public Object validar(Authentication auth, @Valid @RequestBody ValidarAcessoRequest req) {
+        String token = req.token() == null ? "" : req.token().trim();
+        // QR de CONVITE (prefixo "MPC.") usa a validacao de convites; os demais seguem o fluxo antigo (tabela qr_code)
+        if (convites.ehTokenDeConvite(token)) {
+            var operador = usuarios.findByEmail(auth.getName())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Operador nao encontrado"));
+            return respostaConvite(convites.validarERegistrar(token, operador));
+        }
+        ValidarAcessoResponse legado = service.validar(token, auth.getName());
+        return legado;
+    }
+
+    private static Map<String, Object> respostaConvite(ConviteAcessoService.Resultado r) {
+        var reg = r.registro();
+        String nome = r.convidado() == null ? null : r.convidado().getNome();
+        Map<String, Object> log = new LinkedHashMap<>();
+        log.put("id", reg.getId());
+        log.put("usuarioId", reg.getUsuario() == null ? null : reg.getUsuario().getId());
+        log.put("usuarioNome", nome);
+        log.put("operadorId", reg.getOperador().getId());
+        log.put("resultado", reg.getResultado().name());
+        log.put("motivo", reg.getMotivo() == null ? null : reg.getMotivo().name());
+        log.put("dataHora", reg.getDataHora());
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("permitido", r.permitido());
+        out.put("resultado", reg.getResultado().name());
+        out.put("motivo", r.motivo() == null ? null : r.motivo().name()); // TOKEN_INVALIDO, PENDENTE_APROVACAO, EXPIRADO...
+        out.put("convidadoNome", nome);
+        out.put("registro", log);
+        return out;
     }
 
     @GetMapping

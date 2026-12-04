@@ -1,23 +1,23 @@
+# Perfil padrao = prod (seguro): sem valores padrao para segredos/credenciais.
+# Desenvolvimento local: SPRING_PROFILES_ACTIVE=dev (veja application-dev.yml).
 spring:
   application:
     name: acesso-qrcode
 
   profiles:
-    active: ${SPRING_PROFILES_ACTIVE:dev}
+    active: ${SPRING_PROFILES_ACTIVE:prod}
 
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/acesso_qrcode?useSSL=false&allowPublicKeyRetrieval=true}
-    username: ${DB_USERNAME:acesso_qrcode}
-    password: ${DB_PASSWORD:031299}
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
-mainpass:
-  convite:
-    token-secret: ${MAINPASS_CONVITE_TOKEN_SECRET:troque-essa-chave-secreta-em-producao-por-uma-bem-longa-e-aleatoria}
-
+  # ATENCAO: estas chaves precisam ficar DENTRO de "spring:". No arquivo anterior "jpa:" e "flyway:" estavam
+  # na raiz e eram ignoradas (ddl-auto, open-in-view e time_zone nao estavam valendo).
   jpa:
     hibernate:
-      ddl-auto: validate        # o schema e responsabilidade do Flyway
-    open-in-view: false
+      ddl-auto: validate          # o schema e responsabilidade do Flyway
+    open-in-view: ${JPA_OPEN_IN_VIEW:true}   # teste com false antes de fixar (risco de LazyInitializationException)
     properties:
       hibernate:
         jdbc:
@@ -28,20 +28,27 @@ mainpass:
     locations: classpath:db/migration
 
 server:
-  port: 8080
+  port: ${PORT:8080}                      # hosts como Render/Railway/Fly definem PORT
+  forward-headers-strategy: framework     # atras de proxy/HTTPS do host
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+mainpass:
+  convite:
+    token-secret: ${MAINPASS_CONVITE_TOKEN_SECRET}   # obrigatorio; use 48+ caracteres aleatorios
 
 app:
   jwt:
-    # minimo 32 caracteres. Fora do desenvolvimento, defina via variavel de ambiente
-    secret: ${JWT_SECRET:troque-este-segredo-de-desenvolvimento-com-mais-de-32-caracteres}
+    secret: ${JWT_SECRET}                            # obrigatorio; minimo 32 caracteres
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
   qrcode:
     expiration-minutes: ${QRCODE_EXPIRATION_MINUTES:15}
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+    allowed-origins: ${CORS_ORIGINS}                 # obrigatorio; lista separada por virgula

@@ -1,9 +1,16 @@
-# Perfil de desenvolvimento: alem das migrations oficiais, carrega os dados de exemplo (db/dev).
+# Somente desenvolvimento local (SPRING_PROFILES_ACTIVE=dev). Nao use em producao.
 spring:
-  flyway:
-    locations: classpath:db/migration,classpath:db/dev
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/acesso_qrcode?useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}          # defina DB_PASSWORD no seu ambiente local (nao grave senha no repositorio)
 
-logging:
-  level:
-    br.edu.acesso: DEBUG
-    org.springframework.security: INFO
+mainpass:
+  convite:
+    token-secret: ${MAINPASS_CONVITE_TOKEN_SECRET:dev-only-convite-secret-change-me-0123456789abcdef}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-jwt-secret-with-more-than-32-characters}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173}
